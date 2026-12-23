@@ -43,6 +43,10 @@ jobs:
           grep -qi '<script' index.html
           grep -qi 'cross-origin-opener-policy: same-origin' headers.txt
           grep -qi 'cross-origin-embedder-policy: require-corp' headers.txt
+          curl -fsSI http://127.0.0.1:8080/ort/ort-wasm-simd-threaded.jsep.mjs > module-headers.txt
+          grep -qi 'content-type: application/javascript' module-headers.txt
+          grep -qi 'cross-origin-embedder-policy: require-corp' module-headers.txt
+          curl -fsSI http://127.0.0.1:8080/ort/ort-wasm-simd-threaded.jsep.wasm | grep -qi 'content-type: application/wasm'
 
       - name: Trivy vulnerability scan
         uses: aquasecurity/trivy-action@v0.35.0
