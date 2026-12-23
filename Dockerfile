@@ -2,7 +2,7 @@
 
 FROM node:24-alpine AS source
 
-ARG OPENREEL_VERSION=v1.0.0-alpha.17
+ARG OPENREEL_VERSION=v2.0.1
 
 RUN apk add --no-cache git
 WORKDIR /src
@@ -17,6 +17,11 @@ RUN corepack enable && pnpm install --frozen-lockfile
 RUN pnpm build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
+
+# Apply the available Alpine security update for CVE-2026-111497.
+USER root
+RUN apk upgrade --no-cache brotli-libs
+USER 101
 
 LABEL org.opencontainers.image.title="openreel-video" \
       org.opencontainers.image.description="OpenReel Video browser-based video editor served as a static web application" \
