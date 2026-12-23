@@ -1,0 +1,27 @@
+name: Validate image
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build -t openreel-video:ci .
+      - name: Smoke test image
+        run: |
+          docker run -d --name openreel-ci -p 127.0.0.1:8080:8080 openreel-video:ci
+          trap 'docker logs openreel-ci; docker rm -f openreel-ci' EXIT
+          curl --retry 30 --retry-delay 2 --retry-connrefused --fail --silent --show-error http://127.0.0.1:8080/healthz
+          curl --fail --silent --show-error --dump-header headers.txt http://127.0.0.1:8080/ > index.html
+          grep -qi 'cross-origin-opener-policy: same-origin' headers.txt
+          grep -qi 'cross-origin-embedder-policy: require-corp' headers.txt
+          grep -qi '<script' index.html

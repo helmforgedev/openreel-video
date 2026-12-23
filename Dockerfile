@@ -2,7 +2,7 @@
 
 FROM node:24-alpine AS source
 
-ARG OPENREEL_VERSION=v1.0.0-alpha.17
+ARG OPENREEL_VERSION=v2.0.1
 
 RUN apk add --no-cache git
 WORKDIR /src
