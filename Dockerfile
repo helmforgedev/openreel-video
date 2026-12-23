@@ -18,6 +18,11 @@ RUN pnpm build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
 
+# Apply the available Alpine security update for CVE-2026-111497.
+USER root
+RUN apk upgrade --no-cache brotli-libs
+USER 101
+
 LABEL org.opencontainers.image.title="openreel-video" \
       org.opencontainers.image.description="OpenReel Video browser-based video editor served as a static web application" \
       org.opencontainers.image.vendor="HelmForge" \
