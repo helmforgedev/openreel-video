@@ -37,7 +37,12 @@ jobs:
             fi
             sleep 2
           done
-          curl -fsS http://127.0.0.1:8080/ | grep -i openreel
+          curl -fsS http://127.0.0.1:8080/healthz
+          curl -fsS --dump-header headers.txt http://127.0.0.1:8080/ > index.html
+          grep -qi openreel index.html
+          grep -qi '<script' index.html
+          grep -qi 'cross-origin-opener-policy: same-origin' headers.txt
+          grep -qi 'cross-origin-embedder-policy: require-corp' headers.txt
 
       - name: Trivy vulnerability scan
         uses: aquasecurity/trivy-action@v0.35.0
